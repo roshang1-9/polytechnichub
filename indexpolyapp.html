@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polytechnic Student Hub</title>
+<meta name="claude:search" content="Polytechnic Student Hub is a mobile study app for diploma students of Government Polytechnic College Seoni. It offers semester notes, previous year papers, lab manuals, syllabus, placement info, college notices, complaints and teacher contacts in a blue and orange card layout.">
+<style>
+:root{--blue:#1e5bd8;--navy:#0b2f7a;--orange:#f08a1c;--green:#22a55b;--purple:#7b4fd6;--red:#e0372b;--bg:#eef3fb;--card:#fff;--text:#1d2433;--muted:#667085}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d9e3f3;color:var(--text)}
+#app{max-width:420px;margin:0 auto;height:100%;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;padding-bottom:80px}
+.screen.active{display:flex}
+header{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0 6px 0 0}
+header h1{font-size:17px;margin:0;font-weight:600}
+.pad{padding:14px}
+.splash{align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#fff,#cfe0ff);padding:30px}
+.splash .logo{font-size:64px}
+.splash h2{color:var(--navy);margin:14px 0 4px;font-size:26px}
+.splash p{color:var(--muted);margin:0 0 30px;font-style:italic}
+.spinner{width:42px;height:42px;border:4px solid #bcd0f5;border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(20,40,90,.08);margin-bottom:12px}
+.tabs{display:flex;background:#dfe7f5;border-radius:10px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+input,textarea{width:100%;padding:12px;border:1px solid #cfd8e8;border-radius:10px;font-size:15px;margin-bottom:10px;font-family:inherit}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px}
+.btn.alt{background:#fff;color:var(--text);border:1px solid #cfd8e8}
+.btn.orange{background:var(--orange)}
+.or{text-align:center;color:var(--muted);margin:10px 0;font-size:13px}
+.hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3C/svg%3E") ,linear-gradient(135deg,#2a6df0,#0b2f7a);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}
+.hero b{font-size:17px;display:block;margin-bottom:4px}
+.hero span{font-size:13px;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;border-radius:14px;padding:18px 10px;color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-align:center;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tile .ic{font-size:30px}
+.list .item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 4px rgba(20,40,90,.07);border:0;width:100%;text-align:left;font-size:15px;color:var(--text)}
+.item .ic{font-size:22px;width:34px;text-align:center}
+.item .arr{margin-left:auto;color:var(--muted)}
+.item small{display:block;color:var(--muted);font-size:12px}
+.sub{padding:0 0 10px;color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.08);z-index:10}
+nav button{border:0;background:none;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:2px 4px}
+nav button .ni{font-size:20px}
+nav button.on{color:var(--blue);font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px;display:none}
+.pill{display:inline-block;background:#fff3e0;color:#b35d00;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 1. SPLASH -->
+<section class="screen splash active" id="splash">
+  <div class="logo">🎓</div>
+  <h2>Polytechnic<br>Student Hub</h2>
+  <p>Your Study Partner...</p>
+  <div class="spinner"></div>
+  <p style="margin-top:14px;font-size:13px">Loading...</p>
+</section>
+
+<!-- 2. LOGIN / REGISTER -->
+<section class="screen" id="auth">
+  <header><h1>Government Polytechnic College Seoni</h1></header>
+  <div class="pad">
+    <div class="tabs">
+      <button id="tLogin" class="on" onclick="authTab('login')">Login</button>
+      <button id="tReg" onclick="authTab('reg')">Register</button>
+    </div>
+    <div class="card">
+      <div id="regExtra" style="display:none">
+        <input id="rName" placeholder="Full Name">
+      </div>
+      <input id="uid" placeholder="Student ID / Email">
+      <input id="pwd" type="password" placeholder="Password">
+      <button class="btn" onclick="doAuth()">Login</button>
+      <div class="or">OR</div>
+      <button class="btn alt" onclick="toast('Google login setup baad mein karein')">G&nbsp; Login with Google</button>
+      <p style="text-align:center;margin:14px 0 0;font-size:14px;color:var(--blue);cursor:pointer" onclick="authTab('reg')">New Student? Register Here</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. DASHBOARD -->
+<section class="screen" id="home">
+  <header><h1>Polytechnic Student Hub</h1><span style="margin-left:auto;font-size:18px" onclick="go('notice')">🔔</span></header>
+  <div class="pad">
+    <div class="hero"><b>Government Polytechnic College Seoni</b><span>Learn • Access • Grow</span></div>
+    <div class="grid">
+      <button class="tile" style="background:var(--blue)" onclick="go('material')"><span class="ic">📘</span>Study Material</button>
+      <button class="tile" style="background:var(--orange)" onclick="go('papers')"><span class="ic">📝</span>Previous Year Papers</button>
+      <button class="tile" style="background:var(--green)" onclick="go('labs')"><span class="ic">🧪</span>Lab Manuals</button>
+      <button class="tile" style="background:var(--purple)" onclick="go('syllabus')"><span class="ic">📋</span>Syllabus &amp; Subjects</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4. STUDY MATERIAL -->
+<section class="screen" id="material">
+  <header><button onclick="back()">←</button><h1>Study Material</h1></header>
+  <div class="pad list" id="semList"></div>
+</section>
+<section class="screen" id="semDetail">
+  <header><button onclick="go('material')">←</button><h1 id="semTitle"></h1></header>
+  <div class="pad list" id="semBody"></div>
+</section>
+
+<!-- 5. PREVIOUS YEAR PAPERS -->
+<section class="screen" id="papers">
+  <header><button onclick="back()">←</button><h1>Previous Year Papers</h1></header>
+  <div class="pad">
+    <div class="list" id="paperList"></div>
+    <button class="btn orange" onclick="toast('Free PDFs download shuru ho rahe hain (demo)')">⬇ Download Free PDFs</button>
+  </div>
+</section>
+
+<!-- 6. LAB MANUALS -->
+<section class="screen" id="labs">
+  <header><button onclick="back()">←</button><h1>Lab Manuals</h1></header>
+  <div class="pad list" id="labList"></div>
+</section>
+
+<!-- 7. SYLLABUS -->
+<section class="screen" id="syllabus">
+  <header><button onclick="back()">←</button><h1>Syllabus &amp; Subjects</h1></header>
+  <div class="pad list" id="branchList"></div>
+</section>
+<section class="screen" id="branchDetail">
+  <header><button onclick="go('syllabus')">←</button><h1 id="branchTitle"></h1></header>
+  <div class="pad list" id="branchBody"></div>
+</section>
+
+<!-- 8. PLACEMENT -->
+<section class="screen" id="placement">
+  <header><button onclick="back()">←</button><h1>Placement Details</h1></header>
+  <div class="pad">
+    <div class="card"><b>🏢 Top Companies</b><p class="sub" style="margin:6px 0 0">Campus placement mein aane wali companies ki list yahan dikhegi.</p></div>
+    <div class="card"><b>🌟 Last 2–3 Placed Students</b><p class="sub" style="margin:6px 0 0">Pichle batch ke placed students ki details.</p></div>
+    <div class="card"><b>📞 Contact Info</b><p class="sub" style="margin:6px 0 0">Training &amp; Placement Cell: college office se sampark karein.</p></div>
+    <div class="card" style="text-align:center"><b>Get Placed...</b></div>
+  </div>
+</section>
+
+<!-- 9. COLLEGE INFO -->
+<section class="screen" id="college">
+  <header><button onclick="back()">←</button><h1>College Information</h1></header>
+  <div class="pad list">
+    <button class="item" onclick="go('notice')"><span class="ic">📅</span><div>Scholarship &amp; Exam Dates<small>Exam form aur scholarship ki last date</small></div><span class="arr">›</span></button>
+    <button class="item" onclick="go('notice')"><span class="ic">🔔</span><div>Notices</div><span class="arr">›</span></button>
+    <button class="item" onclick="go('complaint')"><span class="ic">📷</span><div>Photo + Submit Complaint</div><span class="arr">›</span></button>
+    <button class="item" onclick="go('material')"><span class="ic">📘</span><div>Study Material (6 Semesters)</div><span class="arr">›</span></button>
+    <button class="item" onclick="go('teachers')"><span class="ic">👤</span><div>Teacher Info</div><span class="arr">›</span></button>
+  </div>
+</section>
+
+<!-- 10. NOTICES -->
+<section class="screen" id="notice">
+  <header><button onclick="back()">←</button><h1>Notices &amp; Updates</h1></header>
+  <div class="pad list" id="noticeList"></div>
+</section>
+
+<!-- 11. COMPLAINT -->
+<section class="screen" id="complaint">
+  <header><button onclick="back()">←</button><h1>Submit Complaint</h1></header>
+  <div class="pad">
+    <div class="card">
+      <p class="sub" style="margin:0 0 10px">📷 Issue ki photo lein (optional)</p>
+      <input type="file" accept="image/*" capture="environment" id="cPhoto" onchange="showPreview(event)" style="margin-bottom:10px">
+      <img id="cPreview" class="preview" alt="preview">
+      <textarea id="cDesc" rows="4" placeholder="Enter Description..."></textarea>
+      <button class="btn" onclick="submitComplaint()">Submit</button>
+    </div>
+    <div class="sub">Submitted complaints</div>
+    <div class="list" id="complaintList"></div>
+  </div>
+</section>
+
+<!-- 12. TEACHERS -->
+<section class="screen" id="teachers">
+  <header><button onclick="back()">←</button><h1>Teacher Information</h1></header>
+  <div class="pad list" id="teacherList"></div>
+</section>
+
+<nav id="bottomNav">
+  <button data-go="home" onclick="go('home')"><span class="ni">🏠</span>Home</button>
+  <button data-go="notice" onclick="go('notice')"><span class="ni">🔔</span>Notice</button>
+  <button data-go="placement" onclick="go('placement')"><span class="ni">💼</span>Placement</button>
+  <button data-go="complaint" onclick="go('complaint')"><span class="ni">📣</span>Complaint</button>
+  <button data-go="college" onclick="go('college')"><span class="ni">☰</span>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ===== DATA: yahan apna college ka data bhar sakte hain =====
+const DATA = {
+  semesters: ["1st","2nd","3rd","4th","5th","6th"],
+  papers: [
+    {n:"MPPEB Papers",i:"📕"},{n:"RGVP Papers",i:"📕"},{n:"GATE Papers",i:"📕"},
+    {n:"SSC JE Papers",i:"📕"},{n:"Other Exams",i:"📕"}
+  ],
+  labs: [
+    {n:"Mechanical Lab",i:"⚙️"},{n:"Civil Lab",i:"🏗️"},
+    {n:"Electrical Lab",i:"💡"},{n:"Computer Lab",i:"💻"}
+  ],
+  branches: [
+    {n:"Mechanical Engineering",i:"🔧",subs:["Engineering Mechanics","Thermodynamics","Strength of Materials","Workshop Practice"]},
+    {n:"Civil Engineering",i:"🏗️",subs:["Surveying","Building Materials","Structural Analysis","Concrete Technology"]},
+    {n:"Electrical Engineering",i:"⚡",subs:["Basic Electrical","Electrical Machines","Power Systems","Control Systems"]},
+    {n:"Computer Science",i:"💻",subs:["Programming in C","Data Structures","Database (MySQL)","Data Analytics","Automata Theory"]}
+  ],
+  notices: [
+    {t:"Exam Form Dates",d:"Exam form ki last date ka notice college board par dekhein."},
+    {t:"Semester Result",d:"Semester result jaldi upload hoga. Roll number se check karein."},
+    {t:"College Events",d:"Technical fest aur sports week ki details jald."},
+    {t:"Branch Notice",d:"Apni branch ke notice ke liye HOD office se sampark karein."}
+  ],
+  teachers: [
+    {n:"Dr. S. Sharma",b:"Mechanical",i:"👨‍🏫"},{n:"Ms. P. Gupta",b:"Civil",i:"👩‍🏫"},
+    {n:"Mr. R. Patel",b:"Electrical",i:"👨‍🏫"},{n:"Dr. A. Singh",b:"CSE",i:"👨‍🏫"}
+  ]
+};
+let complaints = [];
+let history = ["home"];
+
+// ===== NAVIGATION =====
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("app").scrollTop=0;
+  document.querySelectorAll(".screen").forEach(s=>s.scrollTop=0);
+  const navIds=["home","notice","placement","complaint","college"];
+  document.getElementById("bottomNav").style.display=(id==="splash"||id==="auth")?"none":"flex";
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
+}
+function go(id){
+  if(id==="material") renderSemesters();
+  if(id==="papers") renderPapers();
+  if(id==="labs") renderLabs();
+  if(id==="syllabus") renderBranches();
+  if(id==="notice") renderNotices();
+  if(id==="complaint") renderComplaints();
+  if(id==="teachers") renderTeachers();
+  if(history[history.length-1]!==id) history.push(id);
+  show(id);
+}
+function back(){
+  history.pop();
+  const prev=history[history.length-1]||"home";
+  show(prev);
+}
+
+// ===== LOGIN =====
+function authTab(t){
+  const login=t==="login";
+  document.getElementById("tLogin").classList.toggle("on",login);
+  document.getElementById("tReg").classList.toggle("on",!login);
+  document.getElementById("regExtra").style.display=login?"none":"block";
+  document.querySelector("#auth .btn").textContent=login?"Login":"Register";
+}
+function doAuth(){
+  const id=document.getElementById("uid").value.trim();
+  const pw=document.getElementById("pwd").value;
+  if(!id||!pw){toast("Student ID aur password dalein");return;}
+  history=["home"];
+  go("home");
+}
+
+// ===== RENDERERS =====
+function renderSemesters(){
+  document.getElementById("semList").innerHTML=DATA.semesters.map((s,i)=>
+    `<button class="item" onclick="openSem(${i})"><span class="ic">🎓</span><div>${s} Semester<small>Notes &amp; PDFs</small></div><span class="arr">›</span></button>`).join("");
+}
+function openSem(i){
+  const s=DATA.semesters[i];
+  document.getElementById("semTitle").textContent=s+" Semester";
+  document.getElementById("semBody").innerHTML=
+    ["Unit 1 Notes","Unit 2 Notes","Unit 3 Notes","Question Bank (PDF)"].map(x=>
+    `<button class="item" onclick="toast('${x} download (demo)')"><span class="ic">📄</span><div>${x}</div><span class="arr">⬇</span></button>`).join("");
+  history.push("semDetail"); show("semDetail");
+}
+function renderPapers(){
+  document.getElementById("paperList").innerHTML=DATA.papers.map(p=>
+    `<button class="item" onclick="toast('${p.n} download (demo)')"><span class="ic">${p.i}</span><div>${p.n}</div><span class="arr">›</span></button>`).join("");
+}
+function renderLabs(){
+  document.getElementById("labList").innerHTML=DATA.labs.map(l=>
+    `<button class="item" onclick="toast('${l.n} manual (demo)')"><span class="ic">${l.i}</span><div>${l.n}</div><span class="arr">›</span></button>`).join("");
+}
+function renderBranches(){
+  document.getElementById("branchList").innerHTML=DATA.branches.map((b,i)=>
+    `<button class="item" onclick="openBranch(${i})"><span class="ic">${b.i}</span><div>${b.n}</div><span class="arr">›</span></button>`).join("");
+}
+function openBranch(i){
+  const b=DATA.branches[i];
+  document.getElementById("branchTitle").textContent=b.n;
+  document.getElementById("branchBody").innerHTML=b.subs.map(s=>
+    `<div class="item"><span class="ic">📖</span><div>${s}</div></div>`).join("")+
+    `<p class="sub" style="text-align:center;margin-top:10px">✅ Know Your Syllabus</p>`;
+  history.push("branchDetail"); show("branchDetail");
+}
+function renderNotices(){
+  document.getElementById("noticeList").innerHTML=DATA.notices.map(n=>
+    `<div class="item" style="cursor:default"><span class="ic">📢</span><div>${n.t}<small>${n.d}</small></div></div>`).join("");
+}
+function renderTeachers(){
+  document.getElementById("teacherList").innerHTML=DATA.teachers.map(t=>
+    `<div class="item" style="cursor:default"><span class="ic" style="font-size:28px">${t.i}</span><div>${t.n}<small>${t.b}</small></div></div>`).join("");
+}
+function renderComplaints(){
+  const el=document.getElementById("complaintList");
+  el.innerHTML=complaints.length?complaints.map(c=>
+    `<div class="item" style="cursor:default"><span class="ic">📣</span><div>${c.text}<small>${c.time}${c.photo?' • 📷 photo attached':''}</small></div></div>`).reverse().join("")
+    :`<div class="empty">Abhi koi complaint nahi hai</div>`;
+}
+
+// ===== COMPLAINT =====
+function showPreview(e){
+  const f=e.target.files[0];
+  const img=document.getElementById("cPreview");
+  if(f){img.src=URL.createObjectURL(f);img.style.display="block";}
+  else{img.style.display="none";}
+}
+function submitComplaint(){
+  const text=document.getElementById("cDesc").value.trim();
+  const file=document.getElementById("cPhoto").files[0];
+  if(!text){toast("Description likhein");return;}
+  complaints.push({text,photo:!!file,time:new Date().toLocaleString("en-IN")});
+  document.getElementById("cDesc").value="";
+  document.getElementById("cPhoto").value="";
+  document.getElementById("cPreview").style.display="none";
+  renderComplaints();
+  toast("Complaint submit ho gayi ✅");
+}
+
+// ===== TOAST =====
+let tt;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+// ===== START =====
+document.getElementById("bottomNav").style.display="none";
+setTimeout(()=>{ history=["auth"]; show("auth"); },2500);
+</script>
+</body>
+</html>
